@@ -145,10 +145,10 @@ function togglePause() {
     setHeld("left", false); setHeld("right", false); setHeld("brake", false);
     drag = null;
     setStatus("paused", "Paused");
-    say("Game paused. Press P or Resume to continue.");
+    say("Game paused. Press P or Resume to continue.", "warn");
   } else {
     setStatus(S.surge < 1.5 ? "surge" : "active", S.surge < 1.5 ? "Surge" : "Active");
-    say("Game resumed.");
+    say("Game resumed.", "info");
   }
   updatePauseUI();
 }
@@ -168,20 +168,26 @@ function start() {
   sfx("start");
   say("Find the target and centre it in the window.");
 }
-function say(text) { $("msg").textContent = text; }
+function say(text, tone = "info") {
+  const el = $("msg");
+  el.textContent = text;
+  el.dataset.tone = tone;
+}
 function error() {                       // angle between target and window centre
   const a = S.goal * STEP + S.rot;
   return Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
 }
 function damage(text) {
-  S.charge--; S.flash = 0.4; sfx("damage"); say(text);
+  S.charge--; S.flash = 0.4; sfx("damage");
+  const left = S.charge > 0 ? ` (${S.charge} charge${S.charge === 1 ? "" : "s"} left.)` : "";
+  say(`${text}${left}`, "error");
   if (S.charge <= 0) end(false, "Your relay charge is gone.");
 }
 function open() {
   if (!running || paused) return;
-  if (Math.abs(S.v) > 0.25) { sfx("stop"); say("Stop the wheel first."); }
+  if (Math.abs(S.v) > 0.25) { sfx("stop"); say("Stop the wheel with S or Brake before opening the portal.", "warn"); }
   else if (error() <= S.L.tol) end(true, "The sky portal is open.");
-  else damage("Wrong alignment. One charge lost.");
+  else damage("Wrong alignment — one charge lost.");
 }
 function updateScoreUI() {
   $("sc").textContent = `Score ${score}`;
@@ -223,8 +229,8 @@ function update(dt) {
   if (S.surge < 1.5 && !S.warned) { S.warned = true; sfx("warn"); }
   if (S.surge <= 0) {
     S.surge = S.L.surge; S.warned = false;
-    if (Math.abs(S.v) > 0.25) damage("Surge hit a moving wheel. One charge lost.");
-    else { S.flash = 0.2; sfx("safe"); say("Surge passed safely."); }
+    if (Math.abs(S.v) > 0.25) damage("Surge hit a moving wheel — one charge lost.");
+    else { S.flash = 0.2; sfx("safe"); say("Surge passed safely.", "ok"); }
   }
   if (running && S.time <= 0) end(false, "The fog swallowed the target.");
 }
