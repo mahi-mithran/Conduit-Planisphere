@@ -62,3 +62,22 @@ button:focus:not(:focus-visible) { outline:none; }
 #over { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px; background:#10151ff2; }
 #over p { max-width:420px; }
 #over[hidden] { display:none; }
+@media (max-width: 680px) {
+  main { padding:8px; }
+  h1 { font-size:1.45rem; }
+  #play { gap:10px; }
+  #wheel { max-width:min(92vw, 420px); height:auto; }
+  aside { width:min(92vw, 220px); display:flex; flex-direction:column; align-items:center; }
+  #card { max-width:170px; height:auto; }
+  #hud { justify-content:center; gap:6px 10px; font-size:0.9rem; }
+  #surge-wrap { flex-wrap:wrap; justify-content:center; }
+  #surge-track { min-width:120px; }
+}
+@media (max-width: 480px) {
+  #pad { display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; }
+  #pad button { padding:10px 8px; font-size:0.92rem; }
+  #pad .key, #toolbar .key { display:none; }
+  #toolbar { gap:6px; }
+  #toolbar button { font-size:0.82rem; padding:6px 8px; }
+  #over { padding:16px; }
+}
