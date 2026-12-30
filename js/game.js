@@ -14,6 +14,7 @@ const held = { left: false, right: false, brake: false };
 const STORE_KEYS = { muted: "cp_muted", best: "cp_best_score", trench: "cp_trench" };
 const storeGet = (k, fallback = null) => { try { const v = localStorage.getItem(k); return v === null ? fallback : v; } catch (_) { return fallback; } };
 const storeSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) {} };
+const storeDel = k => { try { localStorage.removeItem(k); } catch (_) {} };
 const clampLevel = n => Math.max(0, Math.min(LEVELS.length - 1, Number(n) || 0));
 let level = clampLevel(storeGet(STORE_KEYS.trench, 0)), score = 0, bestScore = Number(storeGet(STORE_KEYS.best, 0)) || 0, S, running = false, paused = false, next = start, last = 0, drag = null;
 let audioCtx = null, muted = storeGet(STORE_KEYS.muted) === "true";
@@ -119,6 +120,15 @@ function closeConfirm(accepted) {
 function requestRestart() {
   if (!running) return;
   askConfirm(`Restart Trench ${level + 1}?`, () => { start(); say(`Trench ${level + 1} restarted.`); });
+}
+function requestResetProgress() {
+  askConfirm("Clear saved trench progress, best score, and sound preference?", () => {
+    Object.values(STORE_KEYS).forEach(storeDel);
+    level = 0; score = 0; bestScore = 0; muted = false;
+    updateMuteUI(); updateScoreUI(); updateProgress(false);
+    if (running) { start(); } else { $("go").textContent = "Start"; setStatus("ready", "Ready"); }
+    say("Saved progress cleared.");
+  });
 }
 function updatePauseUI() {
   const btn = $("pause");
@@ -287,6 +297,7 @@ $("go").onclick = go;
 $("lock").onclick = open;
 $("pause").onclick = togglePause;
 $("restart").onclick = requestRestart;
+$("reset-save").onclick = requestResetProgress;
 $("confirm-yes").onclick = () => closeConfirm(true);
 $("confirm-no").onclick = () => closeConfirm(false);
 $("mute").onclick = toggleMute;

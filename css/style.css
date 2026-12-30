@@ -10,6 +10,8 @@ h1 { margin:4px 0; color:var(--plasma); font:400 1.8rem Georgia, serif; }
 #confirm-bar[hidden] { display:none; }
 #confirm-bar button { padding:5px 12px; font-size:0.85rem; }
 #confirm-yes { border-color:#e05a65; color:#ffbfc4; }
+#reset-save { border-color:#7c8da688; color:#c8d3e3; }
+#reset-save:hover:not(:disabled) { border-color:#e05a65; color:#ffbfc4; }
 #hud { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; justify-content:space-between; border-block:2px solid var(--copper); padding:6px 4px; }
 #sc { color:var(--plasma); font-weight:600; font-variant-numeric:tabular-nums; }
 #best { color:#ffc23d; font-weight:600; font-variant-numeric:tabular-nums; }
