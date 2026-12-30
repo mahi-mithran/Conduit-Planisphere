@@ -12,6 +12,35 @@ const $ = id => document.getElementById(id);
 const wheel = $("wheel").getContext("2d"), card = $("card").getContext("2d");
 const held = { left: false, right: false, brake: false };
 let level = 0, S, running = false, next = start, last = 0, drag = null;
+let audioCtx = null;
+
+function sfx(type) {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+    const tone = (freq, endFreq, dur, wave, gainPeak, delay = 0) => {
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, now + delay);
+      if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + delay + dur);
+      gain.gain.setValueAtTime(0.0001, now + delay);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + delay + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now + delay); osc.stop(now + delay + dur + 0.02);
+    };
+    if (type === "start") { tone(330, 440, 0.14, "sine", 0.06); tone(495, 660, 0.18, "triangle", 0.04, 0.06); }
+    else if (type === "warn") tone(520, 480, 0.09, "triangle", 0.045);
+    else if (type === "safe") tone(587, 784, 0.16, "sine", 0.05);
+    else if (type === "stop") tone(220, 180, 0.08, "triangle", 0.04);
+    else if (type === "damage") { tone(160, 92, 0.22, "sawtooth", 0.06); tone(120, 75, 0.24, "square", 0.03, 0.04); }
+    else if (type === "win") { tone(440, 440, 0.14, "sine", 0.06); tone(554, 554, 0.14, "sine", 0.06, 0.09); tone(659, 880, 0.26, "triangle", 0.065, 0.18); }
+    else if (type === "lose") { tone(310, 220, 0.2, "triangle", 0.06); tone(210, 120, 0.34, "sawtooth", 0.045, 0.15); }
+  } catch (_) {}
+}
 
 const rand = (a, b) => a + Math.random() * (b - a);
 const point = (angle, r, c) => [c + Math.cos(angle) * r, c + Math.sin(angle) * r];
@@ -38,8 +67,9 @@ function start() {
   sky.sort(() => Math.random() - 0.5);
   const goal = sky.indexOf(target);
   // start with the target on the far side of the wheel
-  S = { L, target, sky, goal, rot: Math.PI - goal * STEP, v: 0, time: L.time, charge: 3, surge: L.surge, flash: 0 };
+  S = { L, target, sky, goal, rot: Math.PI - goal * STEP, v: 0, time: L.time, charge: 3, surge: L.surge, flash: 0, warned: false };
   running = true;
+  sfx("start");
   say("Find the target and centre it in the window.");
 }
 function say(text) { $("msg").textContent = text; }
@@ -48,17 +78,18 @@ function error() {                       // angle between target and window cent
   return Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
 }
 function damage(text) {
-  S.charge--; S.flash = 0.4; say(text);
+  S.charge--; S.flash = 0.4; sfx("damage"); say(text);
   if (S.charge <= 0) end(false, "Your relay charge is gone.");
 }
 function open() {
   if (!running) return;
-  if (Math.abs(S.v) > 0.25) say("Stop the wheel first.");
+  if (Math.abs(S.v) > 0.25) { sfx("stop"); say("Stop the wheel first."); }
   else if (error() <= S.L.tol) end(true, "The sky portal is open.");
   else damage("Wrong alignment. One charge lost.");
 }
 function end(won, text) {
   running = false;
+  sfx(won ? "win" : "lose");
   const final = won && level === LEVELS.length - 1;
   $("ot").textContent = won ? (final ? "All portals open" : "Portal open") : "Portal lost";
   $("ox").textContent = text;
@@ -76,10 +107,11 @@ function update(dt) {
     S.rot += S.v * dt;
   }
   S.time -= dt; S.surge -= dt; S.flash = Math.max(0, S.flash - dt);
+  if (S.surge < 1.5 && !S.warned) { S.warned = true; sfx("warn"); }
   if (S.surge <= 0) {
-    S.surge = S.L.surge;
+    S.surge = S.L.surge; S.warned = false;
     if (Math.abs(S.v) > 0.25) damage("Surge hit a moving wheel. One charge lost.");
-    else { S.flash = 0.2; say("Surge passed safely."); }
+    else { S.flash = 0.2; sfx("safe"); say("Surge passed safely."); }
   }
   if (running && S.time <= 0) end(false, "The fog swallowed the target.");
 }
