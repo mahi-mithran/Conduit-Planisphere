@@ -149,7 +149,7 @@ function togglePause() {
   paused = !paused;
   if (paused) {
     setHeld("left", false); setHeld("right", false); setHeld("brake", false);
-    drag = null;
+    drag = null; canvas.classList.remove("dragging");
     setStatus("paused", "Paused");
     say("Game paused. Press P or Resume to continue.", "warn");
   } else {
@@ -329,8 +329,10 @@ function pulseButton(id) {
   setTimeout(() => el.classList.remove("pressed"), 140);
 }
 for (const id of ["left", "right", "brake"]) {
-  $(id).onpointerdown = () => setHeld(id, true);
-  $(id).onpointerup = $(id).onpointerleave = $(id).onpointercancel = () => setHeld(id, false);
+  const el = $(id);
+  el.onpointerdown = e => { if (e.pointerType === "touch") el.setPointerCapture?.(e.pointerId); setHeld(id, true); };
+  el.onpointerup = el.onpointerleave = el.onpointercancel = el.onlostpointercapture = () => setHeld(id, false);
+  el.oncontextmenu = e => e.preventDefault();
 }
 const KEYS = { arrowleft: "left", a: "left", arrowright: "right", d: "right", arrowdown: "brake", s: "brake" };
 addEventListener("keydown", e => {
@@ -361,6 +363,7 @@ const angle = e => {
 canvas.onpointerdown = e => {
   if (!running || paused) return;
   canvas.setPointerCapture(e.pointerId);
+  canvas.classList.add("dragging");
   drag = { a: angle(e), t: e.timeStamp }; S.v = 0;
 };
 canvas.onpointermove = e => {
@@ -370,8 +373,10 @@ canvas.onpointermove = e => {
   S.v = d / Math.max(0.016, (e.timeStamp - drag.t) / 1000);
   drag = { a, t: e.timeStamp };
 };
-canvas.onpointerup = canvas.onpointercancel = e => {
+canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
   if (drag && e.timeStamp - drag.t > 100) S.v = 0;
   drag = null;
+  canvas.classList.remove("dragging");
 };
+canvas.oncontextmenu = e => e.preventDefault();
 requestAnimationFrame(loop);
