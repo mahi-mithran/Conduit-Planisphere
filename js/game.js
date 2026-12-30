@@ -17,6 +17,7 @@ const storeSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (
 const storeDel = k => { try { localStorage.removeItem(k); } catch (_) {} };
 const clampLevel = n => Math.max(0, Math.min(LEVELS.length - 1, Number(n) || 0));
 let level = clampLevel(storeGet(STORE_KEYS.trench, 0)), score = 0, bestScore = Number(storeGet(STORE_KEYS.best, 0)) || 0, S, running = false, paused = false, next = start, last = 0, drag = null, portalAnim = 0;
+let runStats = { dodged: 0, mistakes: 0, cleared: 0 };
 let audioCtx = null, muted = storeGet(STORE_KEYS.muted) === "true";
 
 function updateMuteUI() {
@@ -131,6 +132,7 @@ function requestResetProgress() {
   askConfirm("Clear saved trench progress, best score, and sound preference?", () => {
     Object.values(STORE_KEYS).forEach(storeDel);
     level = 0; score = 0; bestScore = 0; muted = false;
+    runStats = { dodged: 0, mistakes: 0, cleared: 0 };
     updateMuteUI(); updateScoreUI(); updateProgress(false);
     if (running) { start(); } else { $("go").textContent = "Start"; setStatus("ready", "Ready"); }
     say("Saved progress cleared.");
@@ -192,7 +194,7 @@ function error() {                       // angle between target and window cent
   return Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
 }
 function damage(text) {
-  S.charge--; S.flash = 0.4; sfx("damage");
+  S.charge--; S.flash = 0.4; runStats.mistakes++; sfx("damage");
   const left = S.charge > 0 ? ` (${S.charge} charge${S.charge === 1 ? "" : "s"} left.)` : "";
   say(`${text}${left}`, "error");
   if (S.charge <= 0) end(false, "Your relay charge is gone.");
@@ -218,6 +220,7 @@ function end(won, text) {
   if (won) {
     portalAnim = 1;
     $("play").classList.add("portal-open");
+    runStats.cleared++;
     const gained = (level + 1) * 100 + Math.ceil(Math.max(0, S.time)) * 5 + S.charge * 50;
     score += gained;
     const isRecord = score > bestScore;
@@ -225,11 +228,23 @@ function end(won, text) {
     storeSet(STORE_KEYS.trench, final ? 0 : level + 1);
     updateScoreUI();
     detail = `${text} +${gained} pts (Total: ${score}${isRecord ? " · New Best!" : ""}).`;
+    if (final) {
+      $("ox").innerHTML = `${isRecord ? '<span class="record-pill">New Best Score</span>' : ""}<p>Every sky portal is aligned and open. Conduit Planisphere complete!</p><div class="summary-grid"><div class="summary-card"><span class="val">${score}</span><span class="lbl">Final Score</span></div><div class="summary-card"><span class="val">${bestScore}</span><span class="lbl">Best Score</span></div><div class="summary-card"><span class="val">${runStats.cleared}/${LEVELS.length}</span><span class="lbl">Trenches Cleared</span></div><div class="summary-card"><span class="val">${runStats.dodged}</span><span class="lbl">Surges Dodged</span></div><div class="summary-card"><span class="val">${runStats.mistakes}</span><span class="lbl">Charges Lost</span></div><div class="summary-card"><span class="val">${S.charge}/3</span><span class="lbl">Final Charge</span></div></div>`;
+    } else {
+      $("ox").textContent = detail;
+    }
+  } else {
+    $("ox").textContent = detail;
   }
   $("ot").textContent = won ? (final ? "All portals open" : "Portal open") : "Portal lost";
-  $("ox").textContent = detail;
   $("go").textContent = won ? (final ? "Play again" : "Next trench") : "Retry trench";
-  next = () => { if (won) { level = final ? 0 : level + 1; if (final) { score = 0; updateScoreUI(); } } start(); };
+  next = () => {
+    if (won) {
+      level = final ? 0 : level + 1;
+      if (final) { score = 0; runStats = { dodged: 0, mistakes: 0, cleared: 0 }; updateScoreUI(); }
+    }
+    start();
+  };
   $("over").hidden = false;
 }
 function update(dt) {
@@ -246,7 +261,7 @@ function update(dt) {
   if (S.surge <= 0) {
     S.surge = S.L.surge; S.warned = false;
     if (Math.abs(S.v) > 0.25) damage("Surge hit a moving wheel — one charge lost.");
-    else { S.flash = 0.2; sfx("safe"); say("Surge passed safely.", "ok"); }
+    else { S.flash = 0.2; runStats.dodged++; sfx("safe"); say("Surge passed safely.", "ok"); }
   }
   if (running && S.time <= 0) end(false, "The fog swallowed the target.");
 }
