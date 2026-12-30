@@ -11,10 +11,10 @@ const SECTORS = 6, STEP = Math.PI * 2 / SECTORS, TOP = -Math.PI / 2, WINDOW = 0.
 const $ = id => document.getElementById(id);
 const wheel = $("wheel").getContext("2d"), card = $("card").getContext("2d");
 const held = { left: false, right: false, brake: false };
-let level = 0, score = 0, S, running = false, paused = false, next = start, last = 0, drag = null;
-const STORE_KEYS = { muted: "cp_muted" };
+const STORE_KEYS = { muted: "cp_muted", best: "cp_best_score" };
 const storeGet = (k, fallback = null) => { try { const v = localStorage.getItem(k); return v === null ? fallback : v; } catch (_) { return fallback; } };
 const storeSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) {} };
+let level = 0, score = 0, bestScore = Number(storeGet(STORE_KEYS.best, 0)) || 0, S, running = false, paused = false, next = start, last = 0, drag = null;
 let audioCtx = null, muted = storeGet(STORE_KEYS.muted) === "true";
 
 function updateMuteUI() {
@@ -152,6 +152,7 @@ function open() {
 }
 function updateScoreUI() {
   $("sc").textContent = `Score ${score}`;
+  $("best").textContent = `Best ${bestScore}`;
 }
 function end(won, text) {
   running = false; paused = false;
@@ -164,8 +165,10 @@ function end(won, text) {
   if (won) {
     const gained = (level + 1) * 100 + Math.ceil(Math.max(0, S.time)) * 5 + S.charge * 50;
     score += gained;
+    const isRecord = score > bestScore;
+    if (isRecord) { bestScore = score; storeSet(STORE_KEYS.best, bestScore); }
     updateScoreUI();
-    detail = `${text} +${gained} pts (Total: ${score}).`;
+    detail = `${text} +${gained} pts (Total: ${score}${isRecord ? " · New Best!" : ""}).`;
   }
   $("ot").textContent = won ? (final ? "All portals open" : "Portal open") : "Portal lost";
   $("ox").textContent = detail;
