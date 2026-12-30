@@ -140,22 +140,31 @@ function loop(t) {
 function go() { $("over").hidden = true; next(); }
 $("go").onclick = go;
 $("lock").onclick = open;
+function setHeld(name, state) {
+  held[name] = state;
+  $(name).classList.toggle("pressed", state);
+}
+function pulseButton(id) {
+  const el = $(id);
+  el.classList.add("pressed");
+  setTimeout(() => el.classList.remove("pressed"), 140);
+}
 for (const id of ["left", "right", "brake"]) {
-  $(id).onpointerdown = () => held[id] = true;
-  $(id).onpointerup = $(id).onpointerleave = $(id).onpointercancel = () => held[id] = false;
+  $(id).onpointerdown = () => setHeld(id, true);
+  $(id).onpointerup = $(id).onpointerleave = $(id).onpointercancel = () => setHeld(id, false);
 }
 const KEYS = { arrowleft: "left", a: "left", arrowright: "right", d: "right", arrowdown: "brake", s: "brake" };
 addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
-  if (KEYS[k]) { held[KEYS[k]] = true; e.preventDefault(); }
+  if (KEYS[k]) { setHeld(KEYS[k], true); e.preventDefault(); }
   if (k === " " || k === "enter") {
     e.preventDefault();
     if (e.repeat) return;
-    if (!$("over").hidden) go(); else open();
+    if (!$("over").hidden) { pulseButton("go"); go(); } else { pulseButton("lock"); open(); }
   }
 });
-addEventListener("keyup", e => { const k = KEYS[e.key.toLowerCase()]; if (k) held[k] = false; });
-addEventListener("blur", () => held.left = held.right = held.brake = false);
+addEventListener("keyup", e => { const k = KEYS[e.key.toLowerCase()]; if (k) setHeld(k, false); });
+addEventListener("blur", () => { setHeld("left", false); setHeld("right", false); setHeld("brake", false); });
 const canvas = $("wheel");
 const angle = e => {
   const b = canvas.getBoundingClientRect();
