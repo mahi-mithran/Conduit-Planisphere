@@ -82,6 +82,23 @@ function setStatus(state, label) {
   el.dataset.state = state;
   el.textContent = label;
 }
+function updateProgress(clearedAll = false) {
+  const bar = $("progress");
+  if (!bar.children.length) {
+    LEVELS.forEach((_, i) => {
+      const seg = document.createElement("span");
+      seg.className = "seg";
+      seg.title = `Trench ${i + 1}`;
+      bar.appendChild(seg);
+    });
+  }
+  bar.setAttribute("aria-valuemax", String(LEVELS.length));
+  bar.setAttribute("aria-valuenow", String(level + 1));
+  [...bar.children].forEach((seg, i) => {
+    seg.classList.toggle("done", clearedAll || i < level);
+    seg.classList.toggle("current", !clearedAll && i === level);
+  });
+}
 function updatePauseUI() {
   const btn = $("pause");
   btn.disabled = !running;
@@ -113,6 +130,7 @@ function start() {
   S = { L, target, sky, goal, rot: Math.PI - goal * STEP, v: 0, time: L.time, charge: 3, surge: L.surge, flash: 0, warned: false };
   running = true; paused = false;
   updatePauseUI();
+  updateProgress(false);
   setStatus("active", "Active");
   sfx("start");
   say("Find the target and centre it in the window.");
@@ -135,6 +153,7 @@ function open() {
 function end(won, text) {
   running = false; paused = false;
   updatePauseUI();
+  updateProgress(won && level === LEVELS.length - 1);
   setStatus(won ? "cleared" : "lost", won ? "Cleared" : "Lost");
   sfx(won ? "win" : "lose");
   const final = won && level === LEVELS.length - 1;
@@ -224,6 +243,7 @@ $("pause").onclick = togglePause;
 $("mute").onclick = toggleMute;
 updateMuteUI();
 updatePauseUI();
+updateProgress(false);
 function setHeld(name, state) {
   held[name] = state;
   $(name).classList.toggle("pressed", state);
