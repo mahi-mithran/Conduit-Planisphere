@@ -13,6 +13,9 @@ h1 { margin:4px 0; color:var(--plasma); font:400 1.8rem Georgia, serif; }
 #status-badge[data-state="paused"] { background:#2a2d47; color:#b8c7ff; border-color:#7d8ee8; }
 #status-badge[data-state="cleared"] { background:#0f3a29; color:#7ff5b5; border-color:#4bd88e; }
 #status-badge[data-state="lost"] { background:#42181c; color:#ff969e; border-color:#e05a65; }
+.pips { display:inline-flex; gap:4px; margin-left:6px; vertical-align:middle; }
+.pip { width:10px; height:10px; display:inline-block; transform:rotate(45deg); border:1.5px solid var(--copper); background:#18202e; transition:background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+.pip.on { background:var(--plasma); border-color:var(--plasma); box-shadow:0 0 6px #5ff0e0aa; }
 #progress { display:flex; gap:6px; margin-top:8px; height:8px; }
 #progress .seg { flex:1; border-radius:999px; background:#243044; border:1px solid #d9894a55; transition:background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease; }
 #progress .seg.done { background:var(--plasma); border-color:var(--plasma); }

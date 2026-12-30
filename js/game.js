@@ -225,7 +225,9 @@ function draw() {
     disc(card, x, y, 30 + fog * 60, `rgba(150,165,185,${fog * 0.55})`);
   }
   $("lv").textContent = `Trench ${level + 1} of ${LEVELS.length}`;
-  $("ch").textContent = `Charge ${S.charge}`;
+  const pips = Array.from({ length: 3 }, (_, i) => `<span class="pip${i < S.charge ? " on" : ""}" aria-hidden="true"></span>`).join("");
+  $("ch").innerHTML = `Charge ${S.charge}<span class="pips">${pips}</span>`;
+  $("ch").setAttribute("aria-label", `Relay charge ${S.charge} of 3`);
   $("tm").textContent = `Fog in ${Math.ceil(Math.max(0, S.time))}s${warn ? " · SURGE" : ""}`;
   const pct = Math.max(0, Math.min(100, (1 - S.surge / S.L.surge) * 100));
   $("surge-fill").style.width = `${pct.toFixed(1)}%`;
