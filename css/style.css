@@ -3,6 +3,9 @@
 body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 "Trebuchet MS", system-ui, sans-serif; }
 main { max-width:760px; margin:auto; padding:12px; text-align:center; }
 h1 { margin:4px 0; color:var(--plasma); font:400 1.8rem Georgia, serif; }
+#toolbar { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:8px 0; }
+#toolbar button { padding:6px 10px; font-size:0.88rem; }
+#toolbar button[aria-pressed="true"] { border-color:#7c8da6; color:#9fb0c9; background:#141b27; }
 #hud { display:flex; justify-content:space-between; border-block:2px solid var(--copper); padding:6px 2px; }
 #play { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px; margin-top:12px; }
 #wheel { width:100%; max-width:500px; touch-action:none; cursor:grab; }

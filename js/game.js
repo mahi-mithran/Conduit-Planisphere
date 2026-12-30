@@ -12,9 +12,22 @@ const $ = id => document.getElementById(id);
 const wheel = $("wheel").getContext("2d"), card = $("card").getContext("2d");
 const held = { left: false, right: false, brake: false };
 let level = 0, S, running = false, next = start, last = 0, drag = null;
-let audioCtx = null;
+let audioCtx = null, muted = false;
+
+function updateMuteUI() {
+  const btn = $("mute");
+  btn.setAttribute("aria-pressed", String(muted));
+  btn.innerHTML = `${muted ? "Sound: Off" : "Sound: On"} <kbd class="key">M</kbd>`;
+  btn.setAttribute("aria-label", muted ? "Unmute sound effects" : "Mute sound effects");
+}
+function toggleMute() {
+  muted = !muted;
+  updateMuteUI();
+  if (!muted) sfx("safe");
+}
 
 function sfx(type) {
+  if (muted) return;
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
@@ -172,6 +185,8 @@ function loop(t) {
 function go() { $("over").hidden = true; next(); }
 $("go").onclick = go;
 $("lock").onclick = open;
+$("mute").onclick = toggleMute;
+updateMuteUI();
 function setHeld(name, state) {
   held[name] = state;
   $(name).classList.toggle("pressed", state);
@@ -188,6 +203,7 @@ for (const id of ["left", "right", "brake"]) {
 const KEYS = { arrowleft: "left", a: "left", arrowright: "right", d: "right", arrowdown: "brake", s: "brake" };
 addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
+  if (k === "m" && !e.repeat) { pulseButton("mute"); toggleMute(); return; }
   if (KEYS[k]) { setHeld(KEYS[k], true); e.preventDefault(); }
   if (k === " " || k === "enter") {
     e.preventDefault();
