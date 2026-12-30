@@ -17,6 +17,12 @@ h1 { margin:4px 0; color:var(--plasma); font:400 1.8rem Georgia, serif; }
 #progress .seg { flex:1; border-radius:999px; background:#243044; border:1px solid #d9894a55; transition:background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease; }
 #progress .seg.done { background:var(--plasma); border-color:var(--plasma); }
 #progress .seg.current { background:var(--copper); border-color:#ffc23d; box-shadow:0 0 8px #d9894a88; }
+#surge-wrap { display:flex; align-items:center; gap:8px; margin-top:6px; font-size:0.76rem; color:#b8c7dc; }
+#surge-label { text-transform:uppercase; letter-spacing:0.05em; min-width:44px; text-align:left; }
+#surge-track { flex:1; height:6px; border-radius:999px; background:#1c2638; border:1px solid #d9894a44; overflow:hidden; }
+#surge-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg, var(--copper), #e5a55d); transition:width 60ms linear, background-color 140ms ease; }
+#surge-wrap.warn #surge-label { color:#ffc23d; }
+#surge-wrap.warn #surge-fill { background:#ffc23d; box-shadow:0 0 10px #ffc23daa; }
 #play { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px; margin-top:12px; }
 #wheel { width:100%; max-width:500px; touch-action:none; cursor:grab; }
 aside { width:200px; background:var(--panel); border:2px solid var(--copper); border-radius:8px; }

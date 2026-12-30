@@ -227,6 +227,9 @@ function draw() {
   $("lv").textContent = `Trench ${level + 1} of ${LEVELS.length}`;
   $("ch").textContent = `Charge ${S.charge}`;
   $("tm").textContent = `Fog in ${Math.ceil(Math.max(0, S.time))}s${warn ? " · SURGE" : ""}`;
+  const pct = Math.max(0, Math.min(100, (1 - S.surge / S.L.surge) * 100));
+  $("surge-fill").style.width = `${pct.toFixed(1)}%`;
+  $("surge-wrap").classList.toggle("warn", warn);
   if (running) setStatus(paused ? "paused" : (warn ? "surge" : "active"), paused ? "Paused" : (warn ? "Surge" : "Active"));
 }
 function loop(t) {
