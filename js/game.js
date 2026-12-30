@@ -11,7 +11,7 @@ const SECTORS = 6, STEP = Math.PI * 2 / SECTORS, TOP = -Math.PI / 2, WINDOW = 0.
 const $ = id => document.getElementById(id);
 const wheel = $("wheel").getContext("2d"), card = $("card").getContext("2d");
 const held = { left: false, right: false, brake: false };
-let level = 0, S, running = false, next = start, last = 0, drag = null;
+let level = 0, S, running = false, paused = false, next = start, last = 0, drag = null;
 const STORE_KEYS = { muted: "cp_muted" };
 const storeGet = (k, fallback = null) => { try { const v = localStorage.getItem(k); return v === null ? fallback : v; } catch (_) { return fallback; } };
 const storeSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) {} };
@@ -77,6 +77,25 @@ function twin(stars) {                   // copy with one star clearly moved
   s.r += s.r > 145 ? -45 : 45;
   return copy;
 }
+function updatePauseUI() {
+  const btn = $("pause");
+  btn.disabled = !running;
+  btn.setAttribute("aria-pressed", String(paused));
+  btn.innerHTML = `${paused ? "Resume" : "Pause"} <kbd class="key">P</kbd>`;
+  btn.setAttribute("aria-label", paused ? "Resume game" : "Pause game");
+}
+function togglePause() {
+  if (!running) return;
+  paused = !paused;
+  if (paused) {
+    setHeld("left", false); setHeld("right", false); setHeld("brake", false);
+    drag = null;
+    say("Game paused. Press P or Resume to continue.");
+  } else {
+    say("Game resumed.");
+  }
+  updatePauseUI();
+}
 function start() {
   const L = LEVELS[level], target = shape();
   const sky = [target];
@@ -85,7 +104,8 @@ function start() {
   const goal = sky.indexOf(target);
   // start with the target on the far side of the wheel
   S = { L, target, sky, goal, rot: Math.PI - goal * STEP, v: 0, time: L.time, charge: 3, surge: L.surge, flash: 0, warned: false };
-  running = true;
+  running = true; paused = false;
+  updatePauseUI();
   sfx("start");
   say("Find the target and centre it in the window.");
 }
@@ -99,13 +119,14 @@ function damage(text) {
   if (S.charge <= 0) end(false, "Your relay charge is gone.");
 }
 function open() {
-  if (!running) return;
+  if (!running || paused) return;
   if (Math.abs(S.v) > 0.25) { sfx("stop"); say("Stop the wheel first."); }
   else if (error() <= S.L.tol) end(true, "The sky portal is open.");
   else damage("Wrong alignment. One charge lost.");
 }
 function end(won, text) {
-  running = false;
+  running = false; paused = false;
+  updatePauseUI();
   sfx(won ? "win" : "lose");
   const final = won && level === LEVELS.length - 1;
   $("ot").textContent = won ? (final ? "All portals open" : "Portal open") : "Portal lost";
@@ -182,15 +203,17 @@ function draw() {
 function loop(t) {
   const dt = Math.min(0.05, (t - last) / 1000 || 0);
   last = t;
-  if (running) update(dt);
+  if (running && !paused) update(dt);
   if (S) draw();
   requestAnimationFrame(loop);
 }
 function go() { $("over").hidden = true; next(); }
 $("go").onclick = go;
 $("lock").onclick = open;
+$("pause").onclick = togglePause;
 $("mute").onclick = toggleMute;
 updateMuteUI();
+updatePauseUI();
 function setHeld(name, state) {
   held[name] = state;
   $(name).classList.toggle("pressed", state);
@@ -207,7 +230,9 @@ for (const id of ["left", "right", "brake"]) {
 const KEYS = { arrowleft: "left", a: "left", arrowright: "right", d: "right", arrowdown: "brake", s: "brake" };
 addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
+  if ((k === "p" || k === "escape") && !e.repeat && running) { pulseButton("pause"); togglePause(); return; }
   if (k === "m" && !e.repeat) { pulseButton("mute"); toggleMute(); return; }
+  if (paused) return;
   if (KEYS[k]) { setHeld(KEYS[k], true); e.preventDefault(); }
   if (k === " " || k === "enter") {
     e.preventDefault();
@@ -223,12 +248,12 @@ const angle = e => {
   return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2);
 };
 canvas.onpointerdown = e => {
-  if (!running) return;
+  if (!running || paused) return;
   canvas.setPointerCapture(e.pointerId);
   drag = { a: angle(e), t: e.timeStamp }; S.v = 0;
 };
 canvas.onpointermove = e => {
-  if (drag === null || !running) return;
+  if (drag === null || !running || paused) return;
   const a = angle(e), d = Math.atan2(Math.sin(a - drag.a), Math.cos(a - drag.a));
   S.rot += d;
   S.v = d / Math.max(0.016, (e.timeStamp - drag.t) / 1000);
