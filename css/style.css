@@ -26,6 +26,9 @@ h1 { margin:4px 0; color:var(--plasma); font:400 1.8rem Georgia, serif; }
 #surge-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg, var(--copper), #e5a55d); transition:width 60ms linear, background-color 140ms ease; }
 #surge-wrap.warn #surge-label { color:#ffc23d; }
 #surge-wrap.warn #surge-fill { background:#ffc23d; box-shadow:0 0 10px #ffc23daa; }
+#wheel-state { font:600 0.75rem/1.2 ui-monospace, Consolas, monospace; padding:2px 7px; border-radius:999px; border:1px solid #d9894a88; color:#e5a55d; white-space:nowrap; }
+#wheel-state[data-ready="true"] { color:#7ff5b5; border-color:#4bd88e99; background:#0f3a29aa; }
+#wheel-state[data-ready="false"] { color:#ffc23d; border-color:#ffc23d99; background:#442c09aa; }
 #play { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px; margin-top:12px; }
 #wheel { width:100%; max-width:500px; touch-action:none; cursor:grab; }
 aside { width:200px; background:var(--panel); border:2px solid var(--copper); border-radius:8px; }

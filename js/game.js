@@ -232,6 +232,10 @@ function draw() {
   const pct = Math.max(0, Math.min(100, (1 - S.surge / S.L.surge) * 100));
   $("surge-fill").style.width = `${pct.toFixed(1)}%`;
   $("surge-wrap").classList.toggle("warn", warn);
+  const ready = Math.abs(S.v) <= 0.25;
+  const ws = $("wheel-state");
+  ws.dataset.ready = String(ready);
+  ws.textContent = ready ? "Stopped · Ready" : "Spinning";
   if (running) setStatus(paused ? "paused" : (warn ? "surge" : "active"), paused ? "Paused" : (warn ? "Surge" : "Active"));
 }
 function loop(t) {
