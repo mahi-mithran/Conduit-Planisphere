@@ -9,22 +9,22 @@
 <body>
 <main>
   <h1>Conduit Planisphere</h1>
-  <div id="hud"><span id="lv"></span><span id="ch"></span><span id="tm"></span></div>
+  <div id="hud" role="region" aria-label="Game status"><span id="lv" aria-live="polite"></span><span id="ch" aria-live="polite"></span><span id="tm" aria-live="polite"></span></div>
   <div id="play">
-    <canvas id="wheel" width="500" height="500" aria-label="Star wheel"></canvas>
-    <aside><p>Target sky</p><canvas id="card" width="240" height="240" aria-label="Target constellation"></canvas></aside>
+    <canvas id="wheel" width="500" height="500" tabindex="0" role="img" aria-label="Interactive star wheel; drag or use A/D and arrow keys to rotate"></canvas>
+    <aside aria-label="Target constellation panel"><p id="card-title">Target sky</p><canvas id="card" width="240" height="240" role="img" aria-labelledby="card-title"></canvas></aside>
   </div>
-  <p id="msg" role="status">Find the target and centre it in the window.</p>
-  <div id="pad">
-    <button id="left">⟲ Spin left</button>
-    <button id="brake">Brake</button>
-    <button id="right">Spin right ⟳</button>
-    <button id="lock">Open portal</button>
+  <p id="msg" role="status" aria-live="polite">Find the target and centre it in the window.</p>
+  <div id="pad" role="group" aria-label="Star wheel controls">
+    <button id="left" type="button" aria-label="Spin star wheel left">⟲ Spin left</button>
+    <button id="brake" type="button" aria-label="Brake and stop star wheel">Brake</button>
+    <button id="right" type="button" aria-label="Spin star wheel right">Spin right ⟳</button>
+    <button id="lock" type="button" aria-label="Open sky portal">Open portal</button>
   </div>
-  <div id="over">
+  <div id="over" role="dialog" aria-modal="true" aria-labelledby="ot" aria-describedby="ox">
     <h2 id="ot">Conduit Planisphere</h2>
     <p id="ox">Spin the wheel until the target constellation sits in the middle of the window, stop, then open the portal. Fog slowly hides the target. When the rim turns amber, stop the wheel before the voltage surge strikes.<br><br>A/D or arrows spin, S or down brakes, Space opens. You can also drag the wheel.</p>
-    <button id="go">Start</button>
+    <button id="go" type="button" aria-label="Start or continue game">Start</button>
   </div>
 </main>
 <script src="js/game.js"></script>
