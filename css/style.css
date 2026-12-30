@@ -6,7 +6,13 @@ h1 { margin:4px 0; color:var(--plasma); font:400 1.8rem Georgia, serif; }
 #toolbar { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:8px 0; }
 #toolbar button { padding:6px 10px; font-size:0.88rem; }
 #toolbar button[aria-pressed="true"] { border-color:#7c8da6; color:#9fb0c9; background:#141b27; }
-#hud { display:flex; justify-content:space-between; border-block:2px solid var(--copper); padding:6px 2px; }
+#hud { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; justify-content:space-between; border-block:2px solid var(--copper); padding:6px 4px; }
+#status-badge { display:inline-block; padding:2px 8px; border-radius:999px; font:600 0.78rem/1.3 system-ui, sans-serif; letter-spacing:0.03em; text-transform:uppercase; background:#253147; color:var(--ink); border:1px solid #6b7c96; }
+#status-badge[data-state="active"] { background:#0e3336; color:var(--plasma); border-color:var(--plasma); }
+#status-badge[data-state="surge"] { background:#442c09; color:#ffc23d; border-color:#ffc23d; }
+#status-badge[data-state="paused"] { background:#2a2d47; color:#b8c7ff; border-color:#7d8ee8; }
+#status-badge[data-state="cleared"] { background:#0f3a29; color:#7ff5b5; border-color:#4bd88e; }
+#status-badge[data-state="lost"] { background:#42181c; color:#ff969e; border-color:#e05a65; }
 #play { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px; margin-top:12px; }
 #wheel { width:100%; max-width:500px; touch-action:none; cursor:grab; }
 aside { width:200px; background:var(--panel); border:2px solid var(--copper); border-radius:8px; }

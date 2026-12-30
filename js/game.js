@@ -77,6 +77,11 @@ function twin(stars) {                   // copy with one star clearly moved
   s.r += s.r > 145 ? -45 : 45;
   return copy;
 }
+function setStatus(state, label) {
+  const el = $("status-badge");
+  el.dataset.state = state;
+  el.textContent = label;
+}
 function updatePauseUI() {
   const btn = $("pause");
   btn.disabled = !running;
@@ -90,8 +95,10 @@ function togglePause() {
   if (paused) {
     setHeld("left", false); setHeld("right", false); setHeld("brake", false);
     drag = null;
+    setStatus("paused", "Paused");
     say("Game paused. Press P or Resume to continue.");
   } else {
+    setStatus(S.surge < 1.5 ? "surge" : "active", S.surge < 1.5 ? "Surge" : "Active");
     say("Game resumed.");
   }
   updatePauseUI();
@@ -106,6 +113,7 @@ function start() {
   S = { L, target, sky, goal, rot: Math.PI - goal * STEP, v: 0, time: L.time, charge: 3, surge: L.surge, flash: 0, warned: false };
   running = true; paused = false;
   updatePauseUI();
+  setStatus("active", "Active");
   sfx("start");
   say("Find the target and centre it in the window.");
 }
@@ -127,6 +135,7 @@ function open() {
 function end(won, text) {
   running = false; paused = false;
   updatePauseUI();
+  setStatus(won ? "cleared" : "lost", won ? "Cleared" : "Lost");
   sfx(won ? "win" : "lose");
   const final = won && level === LEVELS.length - 1;
   $("ot").textContent = won ? (final ? "All portals open" : "Portal open") : "Portal lost";
@@ -199,6 +208,7 @@ function draw() {
   $("lv").textContent = `Trench ${level + 1} of ${LEVELS.length}`;
   $("ch").textContent = `Charge ${S.charge}`;
   $("tm").textContent = `Fog in ${Math.ceil(Math.max(0, S.time))}s${warn ? " · SURGE" : ""}`;
+  if (running) setStatus(paused ? "paused" : (warn ? "surge" : "active"), paused ? "Paused" : (warn ? "Surge" : "Active"));
 }
 function loop(t) {
   const dt = Math.min(0.05, (t - last) / 1000 || 0);
