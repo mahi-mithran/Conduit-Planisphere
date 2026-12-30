@@ -1,0 +1,180 @@
+// Conduit Planisphere: spin the sky, match the target, dodge the surges.
+// Each level: fog time (s), surge period (s), look-alike decoys, aim tolerance (rad)
+const LEVELS = [
+  { time: 60, surge: 9, twins: 0, tol: 0.12 },
+  { time: 50, surge: 8, twins: 1, tol: 0.11 },
+  { time: 45, surge: 7, twins: 2, tol: 0.10 },
+  { time: 38, surge: 6, twins: 3, tol: 0.09 },
+  { time: 32, surge: 5, twins: 4, tol: 0.08 }
+];
+const SECTORS = 6, STEP = Math.PI * 2 / SECTORS, TOP = -Math.PI / 2, WINDOW = 0.5;
+const $ = id => document.getElementById(id);
+const wheel = $("wheel").getContext("2d"), card = $("card").getContext("2d");
+const held = { left: false, right: false, brake: false };
+let level = 0, S, running = false, next = start, last = 0, drag = null;
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const point = (angle, r, c) => [c + Math.cos(angle) * r, c + Math.sin(angle) * r];
+
+function shape() {                       // five well-spaced stars
+  const stars = [];
+  while (stars.length < 5) {
+    const s = { a: rand(-0.38, 0.38), r: rand(80, 210) };
+    const [x, y] = point(TOP + s.a, s.r, 0);
+    if (stars.every(o => Math.hypot(x - point(TOP + o.a, o.r, 0)[0], y - point(TOP + o.a, o.r, 0)[1]) > 32)) stars.push(s);
+  }
+  return stars.sort((p, q) => p.a - q.a);
+}
+function twin(stars) {                   // copy with one star clearly moved
+  const copy = stars.map(s => ({ ...s }));
+  const s = copy[Math.random() * 5 | 0];
+  s.r += s.r > 145 ? -45 : 45;
+  return copy;
+}
+function start() {
+  const L = LEVELS[level], target = shape();
+  const sky = [target];
+  for (let i = 1; i < SECTORS; i++) sky.push(i <= L.twins ? twin(target) : shape());
+  sky.sort(() => Math.random() - 0.5);
+  const goal = sky.indexOf(target);
+  // start with the target on the far side of the wheel
+  S = { L, target, sky, goal, rot: Math.PI - goal * STEP, v: 0, time: L.time, charge: 3, surge: L.surge, flash: 0 };
+  running = true;
+  say("Find the target and centre it in the window.");
+}
+function say(text) { $("msg").textContent = text; }
+function error() {                       // angle between target and window centre
+  const a = S.goal * STEP + S.rot;
+  return Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+}
+function damage(text) {
+  S.charge--; S.flash = 0.4; say(text);
+  if (S.charge <= 0) end(false, "Your relay charge is gone.");
+}
+function open() {
+  if (!running) return;
+  if (Math.abs(S.v) > 0.25) say("Stop the wheel first.");
+  else if (error() <= S.L.tol) end(true, "The sky portal is open.");
+  else damage("Wrong alignment. One charge lost.");
+}
+function end(won, text) {
+  running = false;
+  const final = won && level === LEVELS.length - 1;
+  $("ot").textContent = won ? (final ? "All portals open" : "Portal open") : "Portal lost";
+  $("ox").textContent = text;
+  $("go").textContent = won ? (final ? "Play again" : "Next trench") : "Retry trench";
+  next = () => { if (won) level = final ? 0 : level + 1; start(); };
+  $("over").hidden = false;
+}
+function update(dt) {
+  const dir = held.right - held.left;
+  if (drag === null) {
+    S.v += dir * 4 * dt;
+    S.v *= Math.exp(-(held.brake ? 12 : 1.6) * dt);
+    S.v = Math.max(-2.5, Math.min(2.5, S.v));
+    if (!dir && Math.abs(S.v) < 0.05) S.v = 0;
+    S.rot += S.v * dt;
+  }
+  S.time -= dt; S.surge -= dt; S.flash = Math.max(0, S.flash - dt);
+  if (S.surge <= 0) {
+    S.surge = S.L.surge;
+    if (Math.abs(S.v) > 0.25) damage("Surge hit a moving wheel. One charge lost.");
+    else { S.flash = 0.2; say("Surge passed safely."); }
+  }
+  if (running && S.time <= 0) end(false, "The fog swallowed the target.");
+}
+function stars(ctx, list, turn, c, scale) {
+  const pts = list.map(s => point(TOP + s.a + turn, s.r * scale, c));
+  ctx.strokeStyle = "#5ff0e066"; ctx.lineWidth = 2; ctx.beginPath();
+  pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.stroke();
+  ctx.fillStyle = "#fff6d5";
+  pts.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill(); });
+}
+function disc(ctx, x, y, r, color) {
+  ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+}
+function draw() {
+  const c = 250;
+  wheel.clearRect(0, 0, 500, 500);
+  disc(wheel, c, c, 240, "#2a3447");                       // mask
+  wheel.save();                                            // window onto the sky
+  wheel.beginPath(); wheel.moveTo(c, c);
+  wheel.arc(c, c, 230, TOP - WINDOW, TOP + WINDOW); wheel.closePath(); wheel.clip();
+  disc(wheel, c, c, 240, "#060a14");
+  S.sky.forEach((list, i) => stars(wheel, list, i * STEP + S.rot, c, 1));
+  wheel.restore();
+  wheel.strokeStyle = "#d9894a"; wheel.lineWidth = 3;
+  for (let i = 0; i < 36; i++) {                           // rim teeth show the spin
+    const a = i * Math.PI / 18 + S.rot;
+    wheel.beginPath(); wheel.moveTo(...point(a, i % 6 ? 232 : 222, c)); wheel.lineTo(...point(a, 240, c)); wheel.stroke();
+  }
+  disc(wheel, c, c, 30, "#d9894a");
+  const warn = S.surge < 1.5;
+  if (warn || S.flash) {
+    wheel.strokeStyle = S.flash ? "#bffcff" : "#ffc23d"; wheel.lineWidth = 6; wheel.beginPath();
+    for (let i = 0; i <= 60; i++) {
+      const p = point(i * Math.PI / 30, 243 + (S.flash ? rand(-8, 6) : 0), c);
+      i ? wheel.lineTo(...p) : wheel.moveTo(...p);
+    }
+    wheel.stroke();
+  }
+  card.clearRect(0, 0, 240, 240);
+  card.save(); card.translate(0, 135); stars(card, S.target, 0, 120, 0.9); card.restore();
+  const fog = 1 - S.time / S.L.time, now = performance.now() / 1000;
+  for (let i = 0; i < 9; i++) {                            // drifting fog
+    const x = 120 + Math.sin(now / 3 + i * 2) * 80, y = 120 + Math.cos(now / 4 + i) * 80;
+    disc(card, x, y, 30 + fog * 60, `rgba(150,165,185,${fog * 0.55})`);
+  }
+  $("lv").textContent = `Trench ${level + 1} of ${LEVELS.length}`;
+  $("ch").textContent = `Charge ${S.charge}`;
+  $("tm").textContent = `Fog in ${Math.ceil(Math.max(0, S.time))}s${warn ? " · SURGE" : ""}`;
+}
+function loop(t) {
+  const dt = Math.min(0.05, (t - last) / 1000 || 0);
+  last = t;
+  if (running) update(dt);
+  if (S) draw();
+  requestAnimationFrame(loop);
+}
+function go() { $("over").hidden = true; next(); }
+$("go").onclick = go;
+$("lock").onclick = open;
+for (const id of ["left", "right", "brake"]) {
+  $(id).onpointerdown = () => held[id] = true;
+  $(id).onpointerup = $(id).onpointerleave = $(id).onpointercancel = () => held[id] = false;
+}
+const KEYS = { arrowleft: "left", a: "left", arrowright: "right", d: "right", arrowdown: "brake", s: "brake" };
+addEventListener("keydown", e => {
+  const k = e.key.toLowerCase();
+  if (KEYS[k]) { held[KEYS[k]] = true; e.preventDefault(); }
+  if (k === " " || k === "enter") {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (!$("over").hidden) go(); else open();
+  }
+});
+addEventListener("keyup", e => { const k = KEYS[e.key.toLowerCase()]; if (k) held[k] = false; });
+addEventListener("blur", () => held.left = held.right = held.brake = false);
+const canvas = $("wheel");
+const angle = e => {
+  const b = canvas.getBoundingClientRect();
+  return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2);
+};
+canvas.onpointerdown = e => {
+  if (!running) return;
+  canvas.setPointerCapture(e.pointerId);
+  drag = { a: angle(e), t: e.timeStamp }; S.v = 0;
+};
+canvas.onpointermove = e => {
+  if (drag === null || !running) return;
+  const a = angle(e), d = Math.atan2(Math.sin(a - drag.a), Math.cos(a - drag.a));
+  S.rot += d;
+  S.v = d / Math.max(0.016, (e.timeStamp - drag.t) / 1000);
+  drag = { a, t: e.timeStamp };
+};
+canvas.onpointerup = canvas.onpointercancel = e => {
+  if (drag && e.timeStamp - drag.t > 100) S.v = 0;
+  drag = null;
+};
+requestAnimationFrame(loop);

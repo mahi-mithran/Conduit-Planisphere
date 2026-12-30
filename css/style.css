@@ -1,0 +1,17 @@
+:root { --bg:#10151f; --panel:#1b2433; --copper:#d9894a; --plasma:#5ff0e0; --ink:#e8edf5; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.4 "Trebuchet MS", system-ui, sans-serif; }
+main { max-width:760px; margin:auto; padding:12px; text-align:center; }
+h1 { margin:4px 0; color:var(--plasma); font:400 1.8rem Georgia, serif; }
+#hud { display:flex; justify-content:space-between; border-block:2px solid var(--copper); padding:6px 2px; }
+#play { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:12px; margin-top:12px; }
+#wheel { width:100%; max-width:500px; touch-action:none; cursor:grab; }
+aside { width:200px; background:var(--panel); border:2px solid var(--copper); border-radius:8px; }
+aside p { margin:6px; }
+#card { width:100%; }
+#pad { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+button { font:inherit; color:var(--ink); background:var(--panel); border:2px solid var(--copper); border-radius:6px; padding:10px 16px; cursor:pointer; touch-action:none; user-select:none; }
+button:focus-visible { outline:3px solid var(--plasma); }
+#over { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px; background:#10151ff2; }
+#over p { max-width:420px; }
+#over[hidden] { display:none; }

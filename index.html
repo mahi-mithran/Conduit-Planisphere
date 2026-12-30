@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conduit Planisphere</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main>
+  <h1>Conduit Planisphere</h1>
+  <div id="hud"><span id="lv"></span><span id="ch"></span><span id="tm"></span></div>
+  <div id="play">
+    <canvas id="wheel" width="500" height="500" aria-label="Star wheel"></canvas>
+    <aside><p>Target sky</p><canvas id="card" width="240" height="240" aria-label="Target constellation"></canvas></aside>
+  </div>
+  <p id="msg" role="status">Find the target and centre it in the window.</p>
+  <div id="pad">
+    <button id="left">⟲ Spin left</button>
+    <button id="brake">Brake</button>
+    <button id="right">Spin right ⟳</button>
+    <button id="lock">Open portal</button>
+  </div>
+  <div id="over">
+    <h2 id="ot">Conduit Planisphere</h2>
+    <p id="ox">Spin the wheel until the target constellation sits in the middle of the window, stop, then open the portal. Fog slowly hides the target. When the rim turns amber, stop the wheel before the voltage surge strikes.<br><br>A/D or arrows spin, S or down brakes, Space opens. You can also drag the wheel.</p>
+    <button id="go">Start</button>
+  </div>
+</main>
+<script src="js/game.js"></script>
+</body>
+</html>
