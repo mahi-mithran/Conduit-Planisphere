@@ -14,7 +14,8 @@ button { font:inherit; color:var(--ink); background:var(--panel); border:2px sol
 button:hover:not(:disabled) { background:#253147; border-color:var(--plasma); box-shadow:0 0 10px #5ff0e033; }
 button:active:not(:disabled) { transform:translateY(1px) scale(0.98); background:#142030; border-color:var(--plasma); }
 button:disabled { opacity:0.5; cursor:not-allowed; }
-button:focus-visible { outline:3px solid var(--plasma); }
+button:focus-visible, #wheel:focus-visible { outline:3px solid var(--plasma); outline-offset:3px; box-shadow:0 0 0 5px #5ff0e033; }
+button:focus:not(:focus-visible) { outline:none; }
 #over { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px; background:#10151ff2; }
 #over p { max-width:420px; }
 #over[hidden] { display:none; }
