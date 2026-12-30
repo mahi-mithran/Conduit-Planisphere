@@ -7,6 +7,7 @@ h1 { margin:4px 0; color:var(--plasma); font:400 1.8rem Georgia, serif; }
 #toolbar button { padding:6px 10px; font-size:0.88rem; }
 #toolbar button[aria-pressed="true"] { border-color:#7c8da6; color:#9fb0c9; background:#141b27; }
 #hud { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; justify-content:space-between; border-block:2px solid var(--copper); padding:6px 4px; }
+#sc { color:var(--plasma); font-weight:600; font-variant-numeric:tabular-nums; }
 #status-badge { display:inline-block; padding:2px 8px; border-radius:999px; font:600 0.78rem/1.3 system-ui, sans-serif; letter-spacing:0.03em; text-transform:uppercase; background:#253147; color:var(--ink); border:1px solid #6b7c96; }
 #status-badge[data-state="active"] { background:#0e3336; color:var(--plasma); border-color:var(--plasma); }
 #status-badge[data-state="surge"] { background:#442c09; color:#ffc23d; border-color:#ffc23d; }
