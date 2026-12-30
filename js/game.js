@@ -16,7 +16,7 @@ const storeGet = (k, fallback = null) => { try { const v = localStorage.getItem(
 const storeSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) {} };
 const storeDel = k => { try { localStorage.removeItem(k); } catch (_) {} };
 const clampLevel = n => Math.max(0, Math.min(LEVELS.length - 1, Number(n) || 0));
-let level = clampLevel(storeGet(STORE_KEYS.trench, 0)), score = 0, bestScore = Number(storeGet(STORE_KEYS.best, 0)) || 0, S, running = false, paused = false, next = start, last = 0, drag = null;
+let level = clampLevel(storeGet(STORE_KEYS.trench, 0)), score = 0, bestScore = Number(storeGet(STORE_KEYS.best, 0)) || 0, S, running = false, paused = false, next = start, last = 0, drag = null, portalAnim = 0;
 let audioCtx = null, muted = storeGet(STORE_KEYS.muted) === "true";
 
 function updateMuteUI() {
@@ -158,6 +158,12 @@ function togglePause() {
   }
   updatePauseUI();
 }
+function triggerAnim(el, cls, ms) {
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+  if (ms) setTimeout(() => el.classList.remove(cls), ms);
+}
 function start() {
   const L = LEVELS[level], target = shape();
   const sky = [target];
@@ -166,7 +172,9 @@ function start() {
   const goal = sky.indexOf(target);
   // start with the target on the far side of the wheel
   S = { L, target, sky, goal, rot: Math.PI - goal * STEP, v: 0, time: L.time, charge: 3, surge: L.surge, flash: 0, warned: false };
-  running = true; paused = false;
+  running = true; paused = false; portalAnim = 0;
+  $("play").classList.remove("portal-open");
+  triggerAnim($("play"), "trench-enter", 360);
   updatePauseUI();
   updateProgress(false);
   storeSet(STORE_KEYS.trench, level);
@@ -208,6 +216,8 @@ function end(won, text) {
   const final = won && level === LEVELS.length - 1;
   let detail = text;
   if (won) {
+    portalAnim = 1;
+    $("play").classList.add("portal-open");
     const gained = (level + 1) * 100 + Math.ceil(Math.max(0, S.time)) * 5 + S.charge * 50;
     score += gained;
     const isRecord = score > bestScore;
@@ -275,6 +285,16 @@ function draw() {
       i ? wheel.lineTo(...p) : wheel.moveTo(...p);
     }
     wheel.stroke();
+  }
+  if (portalAnim > 0) {
+    const p = 1 - portalAnim;
+    wheel.save();
+    wheel.strokeStyle = `rgba(95,240,224,${portalAnim.toFixed(2)})`;
+    wheel.lineWidth = 4 + portalAnim * 8;
+    wheel.beginPath(); wheel.arc(c, c, 36 + p * 210, 0, Math.PI * 2); wheel.stroke();
+    wheel.restore();
+    portalAnim = Math.max(0, portalAnim - 0.025);
+    if (portalAnim === 0) $("play").classList.remove("portal-open");
   }
   card.clearRect(0, 0, 240, 240);
   card.save(); card.translate(0, 135); stars(card, S.target, 0, 120, 0.9); card.restore();

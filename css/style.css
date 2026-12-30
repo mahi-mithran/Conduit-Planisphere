@@ -64,6 +64,15 @@ button:focus:not(:focus-visible) { outline:none; }
 #over { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px; background:#10151ff2; }
 #over p { max-width:420px; }
 #over[hidden] { display:none; }
+@keyframes trenchEnter { from { opacity:0.25; transform:scale(0.97); } to { opacity:1; transform:scale(1); } }
+@keyframes overlayFade { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+#play.trench-enter { animation:trenchEnter 320ms ease-out; }
+#play.portal-open #wheel { box-shadow:0 0 34px #5ff0e0aa; }
+#over:not([hidden]) { animation:overlayFade 220ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #play.trench-enter, #over:not([hidden]) { animation:none; }
+  button, #progress .seg, #surge-fill, #msg, #wheel { transition:none; }
+}
 @media (max-width: 680px) {
   main { padding:8px; }
   h1 { font-size:1.45rem; }
