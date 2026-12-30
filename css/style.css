@@ -6,6 +6,10 @@ h1 { margin:4px 0; color:var(--plasma); font:400 1.8rem Georgia, serif; }
 #toolbar { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:8px 0; }
 #toolbar button { padding:6px 10px; font-size:0.88rem; }
 #toolbar button[aria-pressed="true"] { border-color:#7c8da6; color:#9fb0c9; background:#141b27; }
+#confirm-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:8px 0; padding:8px 12px; background:#231d22; border:1px solid #ffc23d88; border-radius:6px; font-size:0.9rem; }
+#confirm-bar[hidden] { display:none; }
+#confirm-bar button { padding:5px 12px; font-size:0.85rem; }
+#confirm-yes { border-color:#e05a65; color:#ffbfc4; }
 #hud { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; justify-content:space-between; border-block:2px solid var(--copper); padding:6px 4px; }
 #sc { color:var(--plasma); font-weight:600; font-variant-numeric:tabular-nums; }
 #best { color:#ffc23d; font-weight:600; font-variant-numeric:tabular-nums; }

@@ -100,9 +100,30 @@ function updateProgress(clearedAll = false) {
     seg.classList.toggle("current", !clearedAll && i === level);
   });
 }
+let pendingConfirm = null, wasPausedBeforeConfirm = false;
+function askConfirm(message, onConfirm) {
+  wasPausedBeforeConfirm = paused;
+  if (running && !paused) { paused = true; updatePauseUI(); }
+  pendingConfirm = onConfirm;
+  $("confirm-text").textContent = message;
+  $("confirm-bar").hidden = false;
+  $("confirm-no").focus();
+}
+function closeConfirm(accepted) {
+  const fn = pendingConfirm;
+  pendingConfirm = null;
+  $("confirm-bar").hidden = true;
+  if (accepted && fn) { fn(); return; }
+  if (running && !wasPausedBeforeConfirm) { paused = false; updatePauseUI(); }
+}
+function requestRestart() {
+  if (!running) return;
+  askConfirm(`Restart Trench ${level + 1}?`, () => { start(); say(`Trench ${level + 1} restarted.`); });
+}
 function updatePauseUI() {
   const btn = $("pause");
   btn.disabled = !running;
+  $("restart").disabled = !running;
   btn.setAttribute("aria-pressed", String(paused));
   btn.innerHTML = `${paused ? "Resume" : "Pause"} <kbd class="key">P</kbd>`;
   btn.setAttribute("aria-label", paused ? "Resume game" : "Pause game");
@@ -265,6 +286,9 @@ function go() { $("over").hidden = true; next(); }
 $("go").onclick = go;
 $("lock").onclick = open;
 $("pause").onclick = togglePause;
+$("restart").onclick = requestRestart;
+$("confirm-yes").onclick = () => closeConfirm(true);
+$("confirm-no").onclick = () => closeConfirm(false);
 $("mute").onclick = toggleMute;
 updateMuteUI();
 updatePauseUI();
@@ -287,6 +311,11 @@ for (const id of ["left", "right", "brake"]) {
 const KEYS = { arrowleft: "left", a: "left", arrowright: "right", d: "right", arrowdown: "brake", s: "brake" };
 addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
+  if (!$("confirm-bar").hidden) {
+    if (k === "escape" && !e.repeat) closeConfirm(false);
+    return;
+  }
+  if (k === "r" && !e.repeat && running && $("confirm-bar").hidden) { pulseButton("restart"); requestRestart(); return; }
   if ((k === "p" || k === "escape") && !e.repeat && running) { pulseButton("pause"); togglePause(); return; }
   if (k === "m" && !e.repeat) { pulseButton("mute"); toggleMute(); return; }
   if (paused) return;
