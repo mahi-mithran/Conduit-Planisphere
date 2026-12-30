@@ -12,7 +12,10 @@ const $ = id => document.getElementById(id);
 const wheel = $("wheel").getContext("2d"), card = $("card").getContext("2d");
 const held = { left: false, right: false, brake: false };
 let level = 0, S, running = false, next = start, last = 0, drag = null;
-let audioCtx = null, muted = false;
+const STORE_KEYS = { muted: "cp_muted" };
+const storeGet = (k, fallback = null) => { try { const v = localStorage.getItem(k); return v === null ? fallback : v; } catch (_) { return fallback; } };
+const storeSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) {} };
+let audioCtx = null, muted = storeGet(STORE_KEYS.muted) === "true";
 
 function updateMuteUI() {
   const btn = $("mute");
@@ -22,6 +25,7 @@ function updateMuteUI() {
 }
 function toggleMute() {
   muted = !muted;
+  storeSet(STORE_KEYS.muted, muted);
   updateMuteUI();
   if (!muted) sfx("safe");
 }
