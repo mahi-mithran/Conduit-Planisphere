@@ -11,10 +11,11 @@ const SECTORS = 6, STEP = Math.PI * 2 / SECTORS, TOP = -Math.PI / 2, WINDOW = 0.
 const $ = id => document.getElementById(id);
 const wheel = $("wheel").getContext("2d"), card = $("card").getContext("2d");
 const held = { left: false, right: false, brake: false };
-const STORE_KEYS = { muted: "cp_muted", best: "cp_best_score" };
+const STORE_KEYS = { muted: "cp_muted", best: "cp_best_score", trench: "cp_trench" };
 const storeGet = (k, fallback = null) => { try { const v = localStorage.getItem(k); return v === null ? fallback : v; } catch (_) { return fallback; } };
 const storeSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (_) {} };
-let level = 0, score = 0, bestScore = Number(storeGet(STORE_KEYS.best, 0)) || 0, S, running = false, paused = false, next = start, last = 0, drag = null;
+const clampLevel = n => Math.max(0, Math.min(LEVELS.length - 1, Number(n) || 0));
+let level = clampLevel(storeGet(STORE_KEYS.trench, 0)), score = 0, bestScore = Number(storeGet(STORE_KEYS.best, 0)) || 0, S, running = false, paused = false, next = start, last = 0, drag = null;
 let audioCtx = null, muted = storeGet(STORE_KEYS.muted) === "true";
 
 function updateMuteUI() {
@@ -131,6 +132,7 @@ function start() {
   running = true; paused = false;
   updatePauseUI();
   updateProgress(false);
+  storeSet(STORE_KEYS.trench, level);
   setStatus("active", "Active");
   sfx("start");
   say("Find the target and centre it in the window.");
@@ -167,6 +169,7 @@ function end(won, text) {
     score += gained;
     const isRecord = score > bestScore;
     if (isRecord) { bestScore = score; storeSet(STORE_KEYS.best, bestScore); }
+    storeSet(STORE_KEYS.trench, final ? 0 : level + 1);
     updateScoreUI();
     detail = `${text} +${gained} pts (Total: ${score}${isRecord ? " · New Best!" : ""}).`;
   }
@@ -267,6 +270,7 @@ updateMuteUI();
 updatePauseUI();
 updateProgress(false);
 updateScoreUI();
+if (level > 0) $("go").textContent = `Resume trench ${level + 1}`;
 function setHeld(name, state) {
   held[name] = state;
   $(name).classList.toggle("pressed", state);
