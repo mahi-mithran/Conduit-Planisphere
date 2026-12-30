@@ -12,6 +12,11 @@ h1 { margin:4px 0; color:var(--plasma); font:400 1.8rem Georgia, serif; }
 #confirm-yes { border-color:#e05a65; color:#ffbfc4; }
 #reset-save { border-color:#7c8da688; color:#c8d3e3; }
 #reset-save:hover:not(:disabled) { border-color:#e05a65; color:#ffbfc4; }
+#help-panel { margin:8px auto; max-width:640px; padding:10px 14px; text-align:left; background:var(--panel); border:1px solid #d9894a88; border-radius:8px; font-size:0.9rem; }
+#help-panel[hidden] { display:none; }
+#help-panel ul, .intro-list { margin:0; padding-left:18px; display:grid; gap:6px; text-align:left; }
+.controls-note { margin:12px 0 4px; font-size:0.88rem; color:#c8d3e3; }
+#ox { max-width:460px; }
 #hud { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; justify-content:space-between; border-block:2px solid var(--copper); padding:6px 4px; }
 #sc { color:var(--plasma); font-weight:600; font-variant-numeric:tabular-nums; }
 #best { color:#ffc23d; font-weight:600; font-variant-numeric:tabular-nums; }

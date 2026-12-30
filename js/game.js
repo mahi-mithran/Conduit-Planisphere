@@ -25,6 +25,12 @@ function updateMuteUI() {
   btn.innerHTML = `${muted ? "Sound: Off" : "Sound: On"} <kbd class="key">M</kbd>`;
   btn.setAttribute("aria-label", muted ? "Unmute sound effects" : "Mute sound effects");
 }
+function toggleHelp() {
+  const panel = $("help-panel");
+  const show = panel.hidden;
+  panel.hidden = !show;
+  $("help-btn").setAttribute("aria-expanded", String(show));
+}
 function toggleMute() {
   muted = !muted;
   storeSet(STORE_KEYS.muted, muted);
@@ -307,6 +313,7 @@ $("reset-save").onclick = requestResetProgress;
 $("confirm-yes").onclick = () => closeConfirm(true);
 $("confirm-no").onclick = () => closeConfirm(false);
 $("mute").onclick = toggleMute;
+$("help-btn").onclick = toggleHelp;
 updateMuteUI();
 updatePauseUI();
 updateProgress(false);
@@ -335,6 +342,7 @@ addEventListener("keydown", e => {
   if (k === "r" && !e.repeat && running && $("confirm-bar").hidden) { pulseButton("restart"); requestRestart(); return; }
   if ((k === "p" || k === "escape") && !e.repeat && running) { pulseButton("pause"); togglePause(); return; }
   if (k === "m" && !e.repeat) { pulseButton("mute"); toggleMute(); return; }
+  if ((k === "h" || k === "?") && !e.repeat) { pulseButton("help-btn"); toggleHelp(); return; }
   if (paused) return;
   if (KEYS[k]) { setHeld(KEYS[k], true); e.preventDefault(); }
   if (k === " " || k === "enter") {

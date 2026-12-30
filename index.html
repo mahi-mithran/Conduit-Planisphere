@@ -13,8 +13,17 @@
     <button id="pause" type="button" aria-label="Pause or resume game" aria-pressed="false" disabled>Pause <kbd class="key">P</kbd></button>
     <button id="restart" type="button" aria-label="Restart current trench" disabled>Restart <kbd class="key">R</kbd></button>
     <button id="mute" type="button" aria-label="Toggle sound effects" aria-pressed="false">Sound: On <kbd class="key">M</kbd></button>
+    <button id="help-btn" type="button" aria-label="Toggle instructions" aria-expanded="false" aria-controls="help-panel">Help <kbd class="key">H</kbd></button>
     <button id="reset-save" type="button" aria-label="Reset saved progress and best score">Reset progress</button>
   </div>
+  <section id="help-panel" aria-label="How to play" hidden>
+    <ul>
+      <li><strong>Goal:</strong> Match the constellation in <em>Target sky</em> inside the top window, then open the portal.</li>
+      <li><strong>Decoys:</strong> Watch for look-alike constellations with one star shifted.</li>
+      <li><strong>Surges:</strong> When the rim turns amber, brake to a stop until the surge passes.</li>
+      <li><strong>Controls:</strong> <kbd class="key">A/←</kbd> <kbd class="key">D/→</kbd> spin · <kbd class="key">S/↓</kbd> brake · <kbd class="key">Space</kbd> open · <kbd class="key">P</kbd> pause · <kbd class="key">R</kbd> restart · <kbd class="key">M</kbd> mute · Drag wheel.</li>
+    </ul>
+  </section>
   <div id="confirm-bar" role="alertdialog" aria-labelledby="confirm-text" hidden>
     <span id="confirm-text"></span>
     <button id="confirm-yes" type="button">Confirm</button>
@@ -36,7 +45,14 @@
   </div>
   <div id="over" role="dialog" aria-modal="true" aria-labelledby="ot" aria-describedby="ox">
     <h2 id="ot">Conduit Planisphere</h2>
-    <p id="ox">Spin the wheel until the target constellation sits in the middle of the window, stop, then open the portal. Fog slowly hides the target. When the rim turns amber, stop the wheel before the voltage surge strikes.<br><br>A/D or arrows spin, S or down brakes, Space opens. You can also drag the wheel.</p>
+    <div id="ox">
+      <ul class="intro-list">
+        <li>Spin the star wheel until the <strong>Target sky</strong> constellation sits in the top window.</li>
+        <li>Stop the wheel, then press <strong>Open portal</strong> before fog obscures the target.</li>
+        <li>When the rim turns <strong>amber</strong>, hold brake until the voltage surge passes.</li>
+      </ul>
+      <p class="controls-note"><kbd class="key">A/←</kbd> <kbd class="key">D/→</kbd> spin · <kbd class="key">S/↓</kbd> brake · <kbd class="key">Space</kbd> open · <kbd class="key">P</kbd> pause · <kbd class="key">M</kbd> mute · or drag the wheel.</p>
+    </div>
     <button id="go" type="button" aria-label="Start or continue game">Start</button>
   </div>
 </main>
