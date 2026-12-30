@@ -10,7 +10,10 @@ aside { width:200px; background:var(--panel); border:2px solid var(--copper); bo
 aside p { margin:6px; }
 #card { width:100%; }
 #pad { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
-button { font:inherit; color:var(--ink); background:var(--panel); border:2px solid var(--copper); border-radius:6px; padding:10px 16px; cursor:pointer; touch-action:none; user-select:none; }
+button { font:inherit; color:var(--ink); background:var(--panel); border:2px solid var(--copper); border-radius:6px; padding:10px 16px; cursor:pointer; touch-action:none; user-select:none; transition:background-color 140ms ease, border-color 140ms ease, transform 90ms ease, box-shadow 140ms ease; }
+button:hover:not(:disabled) { background:#253147; border-color:var(--plasma); box-shadow:0 0 10px #5ff0e033; }
+button:active:not(:disabled) { transform:translateY(1px) scale(0.98); background:#142030; border-color:var(--plasma); }
+button:disabled { opacity:0.5; cursor:not-allowed; }
 button:focus-visible { outline:3px solid var(--plasma); }
 #over { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:24px; background:#10151ff2; }
 #over p { max-width:420px; }
